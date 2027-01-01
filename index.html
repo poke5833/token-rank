@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token比价榜 | AI中转站真实比价排行</title>
+<meta name="description" content="每日探测数百家 AI 大模型 API 中转站的真实价格、在线状态与延迟，公开打分排名，帮你避开藏价格、高倍率的套路站。">
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#171a26;--muted:#6b7280;--line:#e5e7f0;--accent:#6d28d9;--accent2:#ede9fe;--good:#059669;--bad:#dc2626;--warn:#d97706}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+a{color:var(--accent);text-decoration:none}
+.topbar{background:#12131c;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.topbar .brand{font-weight:800;font-size:20px}.topbar .brand span{color:#a78bfa}
+.topbar nav a{color:#d1d5db;margin-left:16px;font-size:14px}
+.hero{background:linear-gradient(135deg,#2e1065,#6d28d9);color:#fff;padding:36px 20px 28px;text-align:center}
+.hero h1{margin:0 0 10px;font-size:clamp(24px,5vw,40px);line-height:1.25}
+.hero p{margin:0 auto;max-width:760px;color:#e9d5ff;line-height:1.7;font-size:15px}
+.stats{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:10px 18px;min-width:120px}
+.stat b{display:block;font-size:22px}.stat span{font-size:12px;color:#ddd6fe}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 14px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.controls input[type=search]{flex:1;min-width:180px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px}
+.controls select{padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer}
+.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.meta{color:var(--muted);font-size:13px;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--muted);font-weight:600;padding:10px 8px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.row{cursor:pointer}tr.row:hover{background:var(--accent2)}
+.rank{font-weight:800;color:var(--muted);width:44px}
+.rname{font-weight:700}.rdomain{color:var(--muted);font-size:12px}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;background:#eef2ff;color:#4338ca;margin-left:6px;vertical-align:1px}
+.tag.cn{background:#fef3c7;color:#92400e}.tag.hidden-price{background:#fee2e2;color:#991b1b}.tag.unc{background:#ecfdf5;color:#065f46}
+.score{font-weight:800;font-size:17px;color:var(--accent)}
+.price{white-space:nowrap}.price small{color:var(--muted)}
+.ok{color:var(--good);font-weight:600}.off{color:var(--bad);font-weight:600}
+.pager{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.pager button{padding:8px 16px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;font-size:14px}
+.pager button:disabled{opacity:.4;cursor:default}
+h2{margin:4px 0 14px;font-size:20px}
+.bar-row{display:grid;grid-template-columns:110px 1fr 52px;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.bar{height:10px;background:#eef0f7;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0}
+.kv div{background:#f9fafc;border:1px solid var(--line);border-radius:12px;padding:12px}
+.kv span{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}.kv b{font-size:17px}
+.btn{display:inline-block;background:var(--accent);color:#fff;padding:10px 20px;border-radius:10px;font-weight:700;border:0;cursor:pointer;font-size:15px}
+.btn.ghost{background:#fff;color:var(--accent);border:1px solid var(--accent)}
+details{border-bottom:1px solid var(--line);padding:12px 2px}
+summary{cursor:pointer;font-weight:700}
+details p{color:#374151;line-height:1.75;margin:10px 0 2px}
+code{background:#f3f4f6;padding:2px 6px;border-radius:6px;font-size:13px;word-break:break-all}
+pre{background:#12131c;color:#e5e7eb;padding:14px;border-radius:12px;overflow:auto;font-size:13px}
+footer{color:var(--muted);font-size:13px;text-align:center;padding:26px 16px;line-height:1.8}
+.loading,.err{text-align:center;padding:50px 10px;color:var(--muted)}
+.err{color:var(--bad)}
+@media(max-width:720px){
+  .hide-m{display:none}
+  td,th{padding:10px 5px}
+  .bar-row{grid-template-columns:86px 1fr 46px}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">Token<span>比价榜</span></div>
+  <nav><a href="#/">排行榜</a><a href="#listing">免费收录</a><a href="#faq">常见问题</a></nav>
+</header>
+
+<section class="hero">
+  <h1>AI 中转站真实比价排行<br>哪家便宜不跑路，实测说了算</h1>
+  <p>很多新站打着低折充值旗号，背地里把模型扣费倍率调高数倍，甚至偷换便宜小模型。本站每日自动探测各中转站的公开价格、在线状态与延迟并公开打分，藏价格的站会被明确标注。</p>
+  <div class="stats">
+    <div class="stat"><b id="st-total">–</b><span>已收录中转站</span></div>
+    <div class="stat"><b id="st-online">–</b><span>今日在线</span></div>
+    <div class="stat"><b id="st-pricing">–</b><span>价格公开</span></div>
+    <div class="stat"><b id="st-updated">–</b><span>数据更新（北京时间）</span></div>
+  </div>
+</section>
+
+<main class="wrap">
+
+  <div id="view-list">
+    <section class="card">
+      <div class="controls">
+        <input type="search" id="q" placeholder="搜索中转站名称或域名…" aria-label="搜索">
+        <select id="sort" aria-label="排序">
+          <option value="score">按综合评分</option>
+          <option value="claude">Claude 输出价低→高</option>
+          <option value="gpt">GPT 输出价低→高</option>
+          <option value="deepseek">DeepSeek 输出价低→高</option>
+          <option value="age">开站天数多→少</option>
+          <option value="latency">延迟低→高</option>
+        </select>
+      </div>
+      <div class="chips" id="chips">
+        <button class="chip on" data-f="all">全部</button>
+        <button class="chip" data-f="cn">国内直连</button>
+        <button class="chip" data-f="global">海外</button>
+        <button class="chip" data-f="pricing">价格公开</button>
+        <button class="chip" data-f="online">今日在线</button>
+        <button class="chip" data-f="uncensored">开源直连</button>
+      </div>
+      <div class="meta" id="list-meta">正在加载数据…</div>
+    </section>
+
+    <section class="card" style="padding:6px 10px">
+      <div id="table-box"><div class="loading">正在加载榜单数据…</div></div>
+      <div class="pager">
+        <button id="prev">← 上一页</button>
+        <span id="page-info" class="meta" style="margin:0"></span>
+        <button id="next">下一页 →</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="view-detail" hidden></div>
+
+
+  <section class="card" id="listing">
+    <h2>新站免费收录</h2>
+    <p style="line-height:1.8;color:#374151">已经在榜上的站不用重复提交。新开的中转站想免费上榜，只需三步：</p>
+    <ol style="line-height:2;color:#374151">
+      <li>在你的官网首页放一个指向本站的可见链接（不能加 <code>nofollow</code>，不能用隐藏样式）：</li>
+    </ol>
+    <pre>&lt;a href="https://tokenrank.is-a.dev/"&gt;Token比价榜 · 中转站真实比价&lt;/a&gt;</pre>
+    <ol start="2" style="line-height:2;color:#374151">
+      <li>确保你的价格接口公开可查（藏价格的站会被标注并压分）；</li>
+      <li>把站点域名发给站长核验外链与接口，通过后即入库参与每日探测与排名。</li>
+    </ol>
+    <p class="meta">自然排名不卖榜：评分只由价格、在线状态、开站天数等公开信号自动计算。</p>
+  </section>
+
+  <section class="card" id="faq">
+    <h2>常见问题</h2>
+    <details><summary>排名能不能花钱买？打分标准公开吗？</summary>
+      <p>自然排行榜不收钱、买不到排名。评分由公开信号自动计算：在线可靠性、开站天数与独立性、价格诚实度、协议透明度、退出安全性五项。藏价格接口、低折充值配高倍率的站点会被压分并标注。</p></details>
+    <details><summary>为什么有的站喊着一折充值，分数却很低？</summary>
+      <p>真实花销 = 充值折扣 × 模型扣费倍率。不少套路站表面充值便宜，进去一看输出倍率暗调到 5–10 倍，算下来比官方原价还贵。榜单里的价格是折算后的真实到手价（美元/百万 token），可以直接横向比较。</p></details>
+    <details><summary>数据多久更新一次？</summary>
+      <p>每天凌晨自动探测一轮：逐家访问官网测在线状态与延迟，并拉取最新公开价格。页面顶部显示最近一次更新时间（北京时间）。</p></details>
+    <details><summary>充值前还要注意什么？</summary>
+      <p>先小额试充，验证模型是否被偷换、倍率是否与宣传一致；新站、藏价格的站不要大额预存；重要业务建议保留官方直连或多家备份。</p></details>
+  </section>
+</main>
+
+<footer>
+  Token比价榜 · 每日自动探测，数据仅供参考，充值前请自行核实<br>
+  站点目录与基础价格数据来自开源数据集
+  <a href="https://github.com/adsorgcn/zzzlist" target="_blank" rel="noopener">adsorgcn/zzzlist</a>（MIT 协议），
+  在线状态与延迟为本站每日实测。
+</footer>
+
+<script>
+"use strict";
+const PAGE_SIZE = 50;
+let DATA = null, relays = [], filter = "all", page = 1;
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtPrice = v => (v == null || isNaN(v)) ? "—" : "$" + Number(v).toFixed(v < 1 ? 3 : 2).replace(/\.?0+$/, "");
+const isOnline = r => r.our_probe ? r.our_probe.ok : r.probe_ok;
+const latency = r => (r.our_probe && r.our_probe.latency_ms != null) ? r.our_probe.latency_ms : r.latency_ms;
+function dsOut(r){
+  const s = (r.sample_prices || []).find(p => /deepseek/i.test(p.model || ""));
+  return s ? s.out_usd : null;
+}
+function fmtTime(iso){
+  if(!iso) return "–";
+  try{
+    return new Intl.DateTimeFormat("zh-CN",{timeZone:"Asia/Shanghai",month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit",hour12:false}).format(new Date(iso));
+  }catch(e){ return iso; }
+}
+
+async function loadData(){
+  // 仓库根目录部署时数据在 data/latest.json；site/ 子目录预览时在 ../data/latest.json
+  for(const url of ["data/latest.json", "../data/latest.json"]){
+    try{
+      const res = await fetch(url, {cache:"no-cache"});
+      if(res.ok) return await res.json();
+    }catch(e){ /* try next */ }
+  }
+  throw new Error("数据文件加载失败");
+}
+
+function filtered(){
+  const q = $("#q").value.trim().toLowerCase();
+  let list = relays.filter(r => {
+    if(filter === "cn" && r.region !== "cn") return false;
+    if(filter === "global" && r.region !== "global") return false;
+    if(filter === "pricing" && !r.has_public_pricing) return false;
+    if(filter === "online" && !isOnline(r)) return false;
+    if(filter === "uncensored" && !r.has_uncensored) return false;
+    if(q && !(r.brand + " " + r.domain).toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const sort = $("#sort").value;
+  const byPrice = key => (a,b) => {
+    const av = key(a), bv = key(b);
+    if(av == null && bv == null) return (b.rank_score||0) - (a.rank_score||0);
+    if(av == null) return 1; if(bv == null) return -1;
+    return av - bv;
+  };
+  if(sort === "claude") list.sort(byPrice(r => r.claude_out_usd));
+  else if(sort === "gpt") list.sort(byPrice(r => r.gpt_out_usd));
+  else if(sort === "deepseek") list.sort(byPrice(dsOut));
+  else if(sort === "age") list.sort((a,b) => (b.age_days||0) - (a.age_days||0));
+  else if(sort === "latency") list.sort(byPrice(latency));
+  else list.sort((a,b) => (b.rank_score||0) - (a.rank_score||0));
+  return list;
+}
+
+function tags(r){
+  let t = r.region === "cn" ? '<span class="tag cn">国内</span>' : '<span class="tag">海外</span>';
+  if(r.has_uncensored) t += '<span class="tag unc">开源直连</span>';
+  if(!r.has_public_pricing) t += '<span class="tag hidden-price">藏价格</span>';
+  return t;
+}
+
+function renderList(){
+  const list = filtered();
+  const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+  if(page > pages) page = pages;
+  const start = (page - 1) * PAGE_SIZE;
+  const rows = list.slice(start, start + PAGE_SIZE).map((r, i) => {
+    const on = isOnline(r), lat = latency(r);
+    return `<tr class="row" data-slug="${esc(r.slug)}" tabindex="0" role="link" aria-label="查看 ${esc(r.brand)} 详情">
+      <td class="rank">#${start + i + 1}</td>
+      <td><div class="rname">${esc(r.brand)}${tags(r)}</div><div class="rdomain">${esc(r.domain)} · ${esc(r.model_count ?? "—")} 个模型</div></td>
+      <td class="score">${r.rank_score != null ? Number(r.rank_score).toFixed(1) : "—"}</td>
+      <td class="price hide-m">${fmtPrice(r.claude_out_usd)}</td>
+      <td class="price">${fmtPrice(r.gpt_out_usd)}</td>
+      <td class="price hide-m">${fmtPrice(dsOut(r))}</td>
+      <td class="hide-m">${r.age_days != null ? r.age_days + " 天" : "—"}</td>
+      <td>${on ? '<span class="ok">● 在线</span>' : '<span class="off">● 离线</span>'}${lat != null ? `<div class="rdomain">${Math.round(lat)} ms</div>` : ""}</td>
+      <td style="color:var(--muted)">›</td>
+    </tr>`;
+  }).join("");
+  $("#table-box").innerHTML = list.length ? `<table>
+    <thead><tr><th>#</th><th>中转站</th><th>评分</th><th class="hide-m">Claude 输出</th><th>GPT 输出</th><th class="hide-m">DeepSeek 输出</th><th class="hide-m">开站天数</th><th>状态</th><th></th></tr></thead>
+    <tbody>${rows}</tbody></table>
+    <div class="meta">价格为美元 / 百万 token 输出价（折算到手价），点任意一行看详情。</div>`
+    : '<div class="loading">没有符合条件的中转站，换个筛选试试。</div>';
+  $("#list-meta").textContent = `当前显示 ${list.length} / ${relays.length} 家 · 数据更新于 ${fmtTime(DATA.generated_at)}（北京时间）`;
+  $("#page-info").textContent = `第 ${page} / ${pages} 页`;
+  $("#prev").disabled = page <= 1;
+  $("#next").disabled = page >= pages;
+  document.querySelectorAll("tr.row").forEach(tr => {
+    const go = () => { location.hash = "#/relay/" + encodeURIComponent(tr.dataset.slug); };
+    tr.addEventListener("click", go);
+    tr.addEventListener("keydown", e => { if(e.key === "Enter") go(); });
+  });
+}
+
+const SUBS = [["uptime_reliability","在线可靠性",25],["longevity_independence","开站与独立性",25],
+  ["price_honesty","价格诚实度",20],["protocol_transparency","协议透明度",15],["exit_safety","退出安全性",15]];
+
+function renderDetail(r){
+  const on = isOnline(r), lat = latency(r);
+  const bars = SUBS.map(([k,label,max]) => {
+    const v = r.subscores ? r.subscores[k] : null;
+    const pct = v == null ? 0 : Math.min(100, v / max * 100);
+    return `<div class="bar-row"><span>${label}</span><div class="bar"><i style="width:${pct}%"></i></div><b>${v == null ? "—" : Number(v).toFixed(1)}<small style="color:var(--muted)">/${max}</small></b></div>`;
+  }).join("");
+  const prices = (r.sample_prices || []).map(p =>
+    `<tr><td>${esc(p.model)}</td><td class="price">${fmtPrice(p.in_usd)}</td><td class="price">${fmtPrice(p.out_usd)}</td></tr>`).join("");
+  $("#view-detail").innerHTML = `<section class="card">
+    <a href="#/" class="btn ghost" style="padding:7px 14px">← 返回榜单</a>
+    <h2 style="margin-top:16px">${esc(r.brand)}${tags(r)}</h2>
+    <div class="rdomain">${esc(r.domain)} · ${r.region === "cn" ? "国内直连" : "海外"} · 面板 ${esc(r.panel || "—")}</div>
+    <div class="kv">
+      <div><span>综合评分</span><b>${r.rank_score != null ? Number(r.rank_score).toFixed(1) : "—"}</b></div>
+      <div><span>在线状态</span><b class="${on ? "ok" : "off"}">${on ? "在线" : "离线"}</b></div>
+      <div><span>探测延迟</span><b>${lat != null ? Math.round(lat) + " ms" : "—"}</b></div>
+      <div><span>模型数量</span><b>${esc(r.model_count ?? "—")}</b></div>
+      <div><span>开站天数</span><b>${r.age_days != null ? r.age_days + " 天" : "未知"}</b></div>
+      <div><span>价格是否公开</span><b>${r.has_public_pricing ? "公开" : "未公开"}</b></div>
+      <div><span>Claude 输出价</span><b>${fmtPrice(r.claude_out_usd)}</b></div>
+      <div><span>GPT 输出价</span><b>${fmtPrice(r.gpt_out_usd)}</b></div>
+      <div><span>DeepSeek 输出价</span><b>${fmtPrice(dsOut(r))}</b></div>
+      <div><span>最近探测</span><b style="font-size:14px">${fmtTime(r.our_probe ? r.our_probe.probed_at : DATA.generated_at)}</b></div>
+    </div>
+    <h2>五项评分明细</h2>${bars}
+    ${prices ? `<h2 style="margin-top:22px">代表模型价格（美元/百万 token）</h2>
+      <table><thead><tr><th>模型档位</th><th>输入</th><th>输出</th></tr></thead><tbody>${prices}</tbody></table>` : ""}
+    <p style="margin-top:22px">
+      <a class="btn" href="${esc(r.url || ("https://" + r.domain + "/"))}" target="_blank" rel="noopener nofollow">打开官网 ↗</a>
+      <a href="#/" class="btn ghost" style="margin-left:8px">← 返回榜单</a>
+    </p>
+    <p class="meta">充值前请先小额试充，核实模型与倍率是否与宣传一致。</p>
+  </section>`;
+  $("#view-list").hidden = true;
+  $("#view-detail").hidden = false;
+  window.scrollTo(0, 0);
+}
+
+function route(){
+  const m = location.hash.match(/^#\/relay\/(.+)$/);
+  if(m && relays.length){
+    const r = relays.find(x => x.slug === decodeURIComponent(m[1]));
+    if(r){ renderDetail(r); return; }
+  }
+  $("#view-detail").hidden = true;
+  $("#view-list").hidden = false;
+}
+
+async function init(){
+  try{
+    DATA = await loadData();
+    relays = DATA.relays || [];
+    $("#st-total").textContent = relays.length;
+    $("#st-online").textContent = relays.filter(isOnline).length;
+    $("#st-pricing").textContent = relays.filter(r => r.has_public_pricing).length;
+    $("#st-updated").textContent = fmtTime(DATA.generated_at);
+    renderList();
+    route();
+  }catch(e){
+    $("#table-box").innerHTML = '<div class="err">榜单数据加载失败，请稍后刷新重试。</div>';
+    $("#list-meta").textContent = "";
+  }
+}
+$("#q").addEventListener("input", () => { page = 1; renderList(); });
+$("#sort").addEventListener("change", () => { page = 1; renderList(); });
+$("#chips").addEventListener("click", e => {
+  const btn = e.target.closest(".chip"); if(!btn) return;
+  document.querySelectorAll(".chip").forEach(c => c.classList.remove("on"));
+  btn.classList.add("on"); filter = btn.dataset.f; page = 1; renderList();
+});
+$("#prev").addEventListener("click", () => { if(page > 1){ page--; renderList(); window.scrollTo(0,0);} });
+$("#next").addEventListener("click", () => { page++; renderList(); window.scrollTo(0,0); });
+window.addEventListener("hashchange", route);
+init();
+</script>
+</body>
+</html>
