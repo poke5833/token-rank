@@ -1,0 +1,40 @@
+name: 每日探测
+
+on:
+  schedule:
+    # UTC 20:30 = 北京时间次日 04:30
+    - cron: "30 20 * * *"
+  workflow_dispatch: {}   # 也可在 Actions 页面手动触发
+
+permissions:
+  contents: write          # 需要把更新后的 data/latest.json 提交回仓库
+
+concurrency:
+  group: daily-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 探测全部中转站
+        run: python3 probe.py
+
+      - name: 提交更新后的数据
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/latest.json
+          if git diff --cached --quiet; then
+            echo "数据无变化，跳过提交"
+          else
+            git commit -m "chore: 每日探测更新 $(date -u +%F)"
+            git push
+          fi
